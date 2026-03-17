@@ -1,0 +1,691 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 6 /Kids [4 0 R 7 0 R 10 0 R 13 0 R 16 0 R 19 0 R] >>
+endobj
+3 0 obj
+<< /Length 2181 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(Documentacion Completa del Proyecto \(Pantalla por Pantalla\)) Tj
+T*
+() Tj
+T*
+(Proyecto: kionet-movil-web  ) Tj
+T*
+(Stack: React 19 + Vite 7 + MUI 7 + React Router 7 + Axios) Tj
+T*
+() Tj
+T*
+(1. Resumen funcional) Tj
+T*
+() Tj
+T*
+(La aplicacion permite a usuarios operativos y administrativos:) Tj
+T*
+(- Iniciar sesion con credenciales de empleado.) Tj
+T*
+(- Consultar historial de asistencia semanal.) Tj
+T*
+(- Enviar aclaraciones por dia de asistencia.) Tj
+T*
+(- Registrar checadas \(administrativa u operativa\).) Tj
+T*
+(- Consultar ordenes de trabajo \(OT\) y registrar eventos de entrada/salida.) Tj
+T*
+(- Consultar prestamos de izaje y aceptarlos \(segun estatus\).) Tj
+T*
+() Tj
+T*
+(2. Arquitectura y flujo general) Tj
+T*
+() Tj
+T*
+(Frontend principal) Tj
+T*
+(- src/main.jsx: arranque de app con BrowserRouter y AuthProvider.) Tj
+T*
+(- src/App.jsx: define rutas publicas y privadas.) Tj
+T*
+(- src/components/PrivateRoute.jsx: protege rutas y valida permisos.) Tj
+T*
+(- src/context/AuthContext.jsx: guarda estado de sesion \(token, usuario\) y valida sesion al) Tj
+T*
+(cargar con /movil/me/.) Tj
+T*
+(- src/services/interceptors.js: agrega header Authorization y realiza refresh de token ante) Tj
+T*
+(401.) Tj
+T*
+(- src/services/api.js: funciones API por modulo.) Tj
+T*
+() Tj
+T*
+(Configuracion relevante) Tj
+T*
+(- vite.config.js: base: '/Kionet-movil/') Tj
+T*
+(- Router: basename='Kionet-movil/') Tj
+T*
+(- Variable de entorno obligatoria: VITE_API_URL) Tj
+T*
+() Tj
+T*
+(3. Rutas y control de acceso) Tj
+T*
+() Tj
+T*
+(Rutas publicas) Tj
+T*
+(- /login) Tj
+T*
+(- /403) Tj
+T*
+(- / redirige a /login) Tj
+T*
+() Tj
+T*
+(Rutas privadas) Tj
+T*
+(- /menu) Tj
+T*
+(- /asistencia) Tj
+T*
+(- /aclaraciones/:id) Tj
+T*
+(- /ots \(permiso OPERATIVO\)) Tj
+T*
+(- /ot/:numero_ot \(permiso OPERATIVO\)) Tj
+T*
+(- /checadaadministrativa \(permiso CHECADA_ADMIN\)) Tj
+T*
+(- /checadaoperativa \(permiso CHECADA_OP\)) Tj
+T*
+(- /prestamos_izaje \(permiso OPERATIVO\)) Tj
+T*
+(- /prestamo/:id \(permiso OPERATIVO\)) Tj
+T*
+() Tj
+T*
+(Reglas de permisos \(src/auth/Validaciones.js\)) Tj
+T*
+(- OPERATIVO: requiere alguno de estos flags en usuario:) Tj
+T*
+(  - classification__esoperador) Tj
+T*
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Length 1920 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(  - classification__esayudante) Tj
+T*
+(  - classification__essupervisor) Tj
+T*
+(  - classification__esmaniobrista) Tj
+T*
+(- CHECADA_OP: checadasenlineaop === 1) Tj
+T*
+(- CHECADA_ADMIN: checadasenlinea === 1) Tj
+T*
+() Tj
+T*
+(4. Endpoints consumidos) Tj
+T*
+() Tj
+T*
+(Autenticacion) Tj
+T*
+(- POST /movil/login/) Tj
+T*
+(- GET /movil/me/) Tj
+T*
+(- POST /movil/logout/) Tj
+T*
+(- POST /movil/token/refresh/) Tj
+T*
+() Tj
+T*
+(Asistencia y aclaraciones) Tj
+T*
+(- GET /movil/usuario/asistencias/) Tj
+T*
+(- POST /movil/usuario/asistencias/agregar/) Tj
+T*
+(- GET /movil/usuario/asistencias/hoy/) Tj
+T*
+(- POST /movil/asistencias/{idAsistencia}/aclaraciones/) Tj
+T*
+() Tj
+T*
+(Ordenes de trabajo) Tj
+T*
+(- GET /movil/usuario/ots/) Tj
+T*
+(- GET /movil/usuario/eventos/existe/{id_ot}/) Tj
+T*
+(- POST /movil/usuario/eventos/agregar/{id_ot}/ \(multipart/form-data para imagenes\)) Tj
+T*
+() Tj
+T*
+(Prestamos de izaje) Tj
+T*
+(- GET /movil/usuario/prestamos-izaje/) Tj
+T*
+(- GET /movil/usuario/prestamos-izaje/estatus/{id_prestamo}/) Tj
+T*
+(- POST /movil/usuario/prestamos-izaje/{id_prestamo}/) Tj
+T*
+() Tj
+T*
+(5. Documentacion por pantalla) Tj
+T*
+() Tj
+T*
+(5.1 Login \(src/pages/Login.jsx\)) Tj
+T*
+(- Ruta: /login) Tj
+T*
+(- Acceso: publico) Tj
+T*
+(- Objetivo: autenticar usuario por numero de empleado y contrasena.) Tj
+T*
+(- Datos de entrada:) Tj
+T*
+(  - employeenumber) Tj
+T*
+(  - password) Tj
+T*
+(- Validaciones:) Tj
+T*
+(  - empleado obligatorio) Tj
+T*
+(  - contrasena obligatoria) Tj
+T*
+(- Accion principal:) Tj
+T*
+(  - Llama loginApi\({ employeenumber, password }\).) Tj
+T*
+(  - Si exitoso: guarda token y usuario via AuthContext.login\(\) y navega a /menu.) Tj
+T*
+(  - Si falla: muestra error.) Tj
+T*
+(- Estados UI:) Tj
+T*
+(  - loading con CircularProgress en boton.) Tj
+T*
+(  - error en Alert.) Tj
+T*
+() Tj
+T*
+(5.2 Menu principal \(src/pages/Menu.jsx\)) Tj
+T*
+(- Ruta: /menu) Tj
+T*
+(- Acceso: privado) Tj
+T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+9 0 obj
+<< /Length 2312 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(- Objetivo: concentrar accesos a modulos segun permisos del usuario.) Tj
+T*
+(- Construccion dinamica:) Tj
+T*
+(  - Obtiene checada preferida con checadaPreferida\(usuario\).) Tj
+T*
+(  - Muestra acceso a Checada Operativa o Administrativa segun bandera disponible.) Tj
+T*
+(  - Filtra tarjetas con tienePermiso.) Tj
+T*
+(- Acciones:) Tj
+T*
+(  - Navegar a modulo seleccionado.) Tj
+T*
+(  - Cerrar sesion \(logout\) y regresar a /login.) Tj
+T*
+() Tj
+T*
+(5.3 Error 403 \(src/pages/403.jsx\)) Tj
+T*
+(- Ruta: /403) Tj
+T*
+(- Acceso: publico) Tj
+T*
+(- Objetivo: informar falta de permisos.) Tj
+T*
+(- Accion:) Tj
+T*
+(  - Boton para volver a /menu.) Tj
+T*
+() Tj
+T*
+(5.4 Asistencia \(src/pages/Asistencia.jsx\)) Tj
+T*
+(- Ruta: /asistencia) Tj
+T*
+(- Acceso: privado) Tj
+T*
+(- Objetivo: mostrar historial semanal de asistencias con detalle diario.) Tj
+T*
+(- Carga inicial:) Tj
+T*
+(  - getAsistenciaApi\(\).) Tj
+T*
+(  - Estructura esperada: semanas con arreglo de dias en data.data.) Tj
+T*
+(- Funciones principales:) Tj
+T*
+(  - Selector de semana \(la mas reciente se selecciona por defecto\).) Tj
+T*
+(  - Lista diaria en acordeon.) Tj
+T*
+(  - Chips de estado: Falta, Retardo, Vacaciones, Incapacidad, OK.) Tj
+T*
+(  - Metricas por dia \(horas extra/compo/triple, premios, compensacion, etc.\).) Tj
+T*
+(  - Comentarios del portal.) Tj
+T*
+(  - Si ya existe aclaracion: muestra bloque "Aclaracion enviada".) Tj
+T*
+(  - Si no existe: boton para ir a /aclaraciones/:id.) Tj
+T*
+(- Estados UI:) Tj
+T*
+(  - loading global con Backdrop.) Tj
+T*
+(  - error al fallar carga.) Tj
+T*
+() Tj
+T*
+(5.5 Aclaraciones \(src/pages/Aclaraciones.jsx\)) Tj
+T*
+(- Ruta: /aclaraciones/:id) Tj
+T*
+(- Acceso: privado) Tj
+T*
+(- Objetivo: enviar aclaracion para una asistencia especifica.) Tj
+T*
+(- Parametro:) Tj
+T*
+(  - id \(id de asistencia desde la ruta\).) Tj
+T*
+(- Flujo:) Tj
+T*
+(  - Usuario selecciona hasta 10 etiquetas predefinidas.) Tj
+T*
+(  - Envia payload:) Tj
+T*
+(    - aclaracion: etiquetas concatenadas) Tj
+T*
+(    - etiquetas: etiquetas concatenadas) Tj
+T*
+(  - API: crearAclaracionApi\(id, payload\).) Tj
+T*
+(  - Al finalizar: navigate\(-1\) para volver.) Tj
+T*
+(- Acciones:) Tj
+T*
+(  - CANCELAR: vuelve atras.) Tj
+T*
+(  - ENVIAR: manda aclaracion.) Tj
+T*
+() Tj
+T*
+(5.6 Ordenes de Trabajo \(src/pages/OTs.jsx\)) Tj
+T*
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 10 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+12 0 obj
+<< /Length 2429 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(- Ruta: /ots) Tj
+T*
+(- Acceso: privado con permiso OPERATIVO) Tj
+T*
+(- Objetivo: listar OTs por estatus para consulta y captura de eventos.) Tj
+T*
+(- Carga:) Tj
+T*
+(  - getOrdenesTrabajoApi\(\)) Tj
+T*
+(- Reglas de filtrado:) Tj
+T*
+(  - Solo estatus Proceso y Programada.) Tj
+T*
+(  - Tab activa define que subconjunto mostrar.) Tj
+T*
+(- Interaccion:) Tj
+T*
+(  - Tap en tarjeta navega a /ot/:numero_ot enviando el objeto OT en location.state.) Tj
+T*
+() Tj
+T*
+(5.7 Detalle de OT \(src/pages/OtDetalle.jsx\)) Tj
+T*
+(- Ruta: /ot/:numero_ot) Tj
+T*
+(- Acceso: privado con permiso OPERATIVO) Tj
+T*
+(- Objetivo: ver detalle de OT y registrar eventos operativos.) Tj
+T*
+(- Fuente de datos:) Tj
+T*
+(  - Usa location.state.ot \(si se recarga pagina se pierde el objeto\).) Tj
+T*
+(- Carga inicial de estatus de evento:) Tj
+T*
+(  - existeEventoApi\(ot.id\) para bloquear acciones ya capturadas.) Tj
+T*
+(- Funciones disponibles \(si ot.estatus === "Proceso"\):) Tj
+T*
+(  - Registrar entrada con foto:) Tj
+T*
+(    - Captura imagen \(input file con capture="environment"\).) Tj
+T*
+(    - Obtiene GPS.) Tj
+T*
+(    - Envio a agregarEventoApi con hora_entrada, coordenadas e imagen.) Tj
+T*
+(  - Registrar salida \(solo hora + GPS\):) Tj
+T*
+(    - Envio de hora_salida, latitud_salida, longitud_salida.) Tj
+T*
+(  - Registrar nota firmada \(foto salida\):) Tj
+T*
+(    - Envio de imagen_salida.) Tj
+T*
+(- Estados:) Tj
+T*
+(  - botones bloqueados segun evento existente.) Tj
+T*
+(  - Backdrop durante envios.) Tj
+T*
+(  - mensaje de error bajo acciones.) Tj
+T*
+() Tj
+T*
+(5.8 Checada Administrativa \(src/pages/ChecadaAdministrativa.jsx\)) Tj
+T*
+(- Ruta: /checadaadministrativa) Tj
+T*
+(- Acceso: privado con permiso CHECADA_ADMIN) Tj
+T*
+(- Implementacion: envoltorio de ChecadaBase con:) Tj
+T*
+(  - tipo="CA") Tj
+T*
+(  - requiereGPS={false}) Tj
+T*
+() Tj
+T*
+(5.9 Checada Operativa \(src/pages/ChecadaOperativa.jsx\)) Tj
+T*
+(- Ruta: /checadaoperativa) Tj
+T*
+(- Acceso: privado con permiso CHECADA_OP) Tj
+T*
+(- Implementacion: envoltorio de ChecadaBase con:) Tj
+T*
+(  - tipo="CO") Tj
+T*
+(  - requiereGPS={true}) Tj
+T*
+() Tj
+T*
+(5.10 Motor de checada \(src/components/ChecadaBase.jsx\)) Tj
+T*
+(- Objetivo: logica reutilizable para checadas administrativas y operativas.) Tj
+T*
+(- Carga inicial:) Tj
+T*
+(  - getAsistenciaHoyApi\(\) para mostrar entrada/salida del dia.) Tj
+T*
+(- Registro:) Tj
+T*
+(  - Construye payload con tipo.) Tj
+T*
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+15 0 obj
+<< /Length 2139 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(  - Si requiere GPS, agrega latitud y longitud.) Tj
+T*
+(  - API agregarAsistenciaApi\(payload\).) Tj
+T*
+(- UI:) Tj
+T*
+(  - Estado de entrada/salida.) Tj
+T*
+(  - Boton REGISTRAR.) Tj
+T*
+(  - Mensajes de exito/error.) Tj
+T*
+(- Nota:) Tj
+T*
+(  - Checada operativa falla si usuario niega geolocalizacion.) Tj
+T*
+() Tj
+T*
+(5.11 Prestamos de Izaje \(src/pages/Izaje.jsx\)) Tj
+T*
+(- Ruta: /prestamos_izaje) Tj
+T*
+(- Acceso: privado con permiso OPERATIVO) Tj
+T*
+(- Objetivo: listar prestamos por estatus y navegar al detalle.) Tj
+T*
+(- Carga:) Tj
+T*
+(  - getOrdenesIzajeApi\(\)) Tj
+T*
+(- Tabs:) Tj
+T*
+(  - Abierto) Tj
+T*
+(  - En Proceso) Tj
+T*
+(  - Terminada) Tj
+T*
+(- Interaccion:) Tj
+T*
+(  - Tap en tarjeta navega a /prestamo/:id con objeto en location.state.) Tj
+T*
+() Tj
+T*
+(5.12 Detalle de Prestamo \(src/pages/PrestamoDetalle.jsx\)) Tj
+T*
+(- Ruta: /prestamo/:id) Tj
+T*
+(- Acceso: privado con permiso OPERATIVO) Tj
+T*
+(- Objetivo: ver detalle y aceptar prestamo cuando esta abierto.) Tj
+T*
+(- Carga inicial:) Tj
+T*
+(  - verificarEstatusApi\(ot.id\) para bloquear boton si ya no corresponde accion.) Tj
+T*
+(- Accion principal:) Tj
+T*
+(  - Si estatus Abierto: boton ACEPTAR PRESTAMO.) Tj
+T*
+(  - Envia AceptarPrestamoApi\(ot.id, { estatus: 1 }\).) Tj
+T*
+(  - Al exito bloquea accion y muestra confirmacion.) Tj
+T*
+() Tj
+T*
+(6. Componentes de soporte) Tj
+T*
+() Tj
+T*
+(Header \(src/components/Header.jsx\)) Tj
+T*
+(- Cabecera comun con:) Tj
+T*
+(  - titulo del modulo) Tj
+T*
+(  - fecha actual formateada) Tj
+T*
+(  - boton home) Tj
+T*
+(  - boton back opcional) Tj
+T*
+() Tj
+T*
+(PrivateRoute \(src/components/PrivateRoute.jsx\)) Tj
+T*
+(- Muestra loader mientras AuthContext.loading.) Tj
+T*
+(- Redirige a /login si no hay sesion valida.) Tj
+T*
+(- Redirige a /403 si no cumple permiso de ruta.) Tj
+T*
+() Tj
+T*
+(7. Flujo de sesion y tokens) Tj
+T*
+() Tj
+T*
+(1. Login exitoso guarda token en localStorage.) Tj
+T*
+(2. Cada request protegido agrega Authorization: Bearer <token>.) Tj
+T*
+(3. Si backend responde 401, se intenta refresh con /movil/token/refresh/.) Tj
+T*
+(4. Si refresh funciona, se reintenta request original.) Tj
+T*
+ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 16 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+18 0 obj
+<< /Length 907 >>
+stream
+BT
+/F1 10 Tf
+50 792 Td
+(5. Si refresh falla, se limpia sesion local y usuario queda desautenticado.) Tj
+T*
+() Tj
+T*
+(8. Requisitos operativos para pruebas) Tj
+T*
+() Tj
+T*
+(- Navegador con soporte de geolocalizacion.) Tj
+T*
+(- Permitir permisos de ubicacion para checadas operativas y eventos OT.) Tj
+T*
+(- Dispositivo con camara o posibilidad de adjuntar imagen para evidencias.) Tj
+T*
+(- API disponible en VITE_API_URL.) Tj
+T*
+() Tj
+T*
+(9. Observaciones tecnicas detectadas) Tj
+T*
+() Tj
+T*
+(- OtDetalle.jsx: en preview de foto salida se usa foto en lugar de fotoSalida.) Tj
+T*
+(- PrestamoDetalle.jsx: en pantalla de fallback sin state.ot se usa numero_ot no definido.) Tj
+T*
+(- Varias pantallas dependen de location.state; al recargar la URL directa se pierde) Tj
+T*
+(contexto.) Tj
+T*
+() Tj
+T*
+(Estas observaciones no impiden documentar el flujo, pero conviene corregirlas para robustez.) Tj
+T*
+() Tj
+T*
+ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 19 0 R >> >> /Contents 18 0 R >>
+endobj
+20 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000149 00000 n 
+0000002382 00000 n 
+0000002508 00000 n 
+0000002578 00000 n 
+0000004550 00000 n 
+0000004676 00000 n 
+0000004746 00000 n 
+0000007110 00000 n 
+0000007238 00000 n 
+0000007309 00000 n 
+0000009791 00000 n 
+0000009920 00000 n 
+0000009991 00000 n 
+0000012183 00000 n 
+0000012312 00000 n 
+0000012383 00000 n 
+0000013342 00000 n 
+0000013471 00000 n 
+trailer
+<< /Size 21 /Root 1 0 R >>
+startxref
+13542
+%%EOF
