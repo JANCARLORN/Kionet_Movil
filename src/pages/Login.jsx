@@ -12,7 +12,7 @@ import {
   Button,
   CircularProgress,
   Alert,
-  Divider
+  Divider,
 } from "@mui/material";
 
 import Visibility from "@mui/icons-material/Visibility";
@@ -20,7 +20,19 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
 
 import logo from "../assets/logo.png";
-import { loginApi } from "../services/api";
+import {
+  loginApi,
+  webauthnAuthOptionsApi,
+  webauthnAuthVerifyApi,
+  webauthnRegisterOptionsApi,
+  webauthnRegisterVerifyApi,
+} from "../services/api";
+import {
+  buildAuthenticationPayload,
+  buildRegistrationPayload,
+  ensureWebAuthnSupport,
+  publicKeyCredentialToJSON,
+} from "../utils/webauthn";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -31,37 +43,122 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const redirectTo = location.state?.from?.pathname || "/menu";
+
+  const completeLogin = (data) => {
+    if (!data?.access || !data?.usuario) {
+      throw new Error("La respuesta final de autenticacion no incluye sesion valida.");
+    }
+
+    login({
+      token: data.access,
+      usuario: data.usuario,
+    });
+
+    navigate(redirectTo, { replace: true });
+  };
+
+  const runWebAuthnRegistration = async (usuario) => {
+    setStatus("Registrando tu dispositivo de acceso...");
+
+    const optionsRes = await webauthnRegisterOptionsApi();
+    if (!optionsRes.success) {
+      throw new Error(optionsRes.message);
+    }
+
+    const credential = await navigator.credentials.create({
+      publicKey: buildRegistrationPayload(optionsRes.data, usuario),
+    });
+
+    const verifyRes = await webauthnRegisterVerifyApi(
+      publicKeyCredentialToJSON(credential)
+    );
+
+    if (!verifyRes.success) {
+      throw new Error(verifyRes.message);
+    }
+
+    return verifyRes.data;
+  };
+
+  const runWebAuthnAuthentication = async () => {
+    setStatus("Verificando tu dispositivo...");
+
+    const optionsRes = await webauthnAuthOptionsApi();
+    if (!optionsRes.success) {
+      throw new Error(optionsRes.message);
+    }
+
+    const credential = await navigator.credentials.get({
+      publicKey: buildAuthenticationPayload(optionsRes.data),
+    });
+
+    const verifyRes = await webauthnAuthVerifyApi(
+      publicKeyCredentialToJSON(credential)
+    );
+
+    if (!verifyRes.success) {
+      throw new Error(verifyRes.message);
+    }
+
+    return verifyRes.data;
+  };
 
   const fetchlogin = async (e) => {
     e.preventDefault();
 
     setError("");
+    setStatus("");
+
     const emp = String(employeenumber ?? "").trim();
     const pass = String(password ?? "").trim();
 
-    if (!emp) return setError("Ingresa tu número de empleado.");
-    if (!pass) return setError("Ingresa tu contraseña.");
+    if (!emp) return setError("Ingresa tu numero de empleado.");
+    if (!pass) return setError("Ingresa tu contrasena.");
 
     setLoading(true);
     try {
       const res = await loginApi({ employeenumber: emp, password: pass });
 
-      if (res.success) {
-        login({
-          token: res.data.access,
-          usuario: res.data.usuario,
-        });
-
-        navigate("/menu");
-      } else {
-        setError(res.message || "Credenciales inválidas.");
+      if (!res.success) {
+        setError(res.message || "Credenciales invalidas.");
+        return;
       }
-    } catch (e) {
-      setError("Ocurrió un error inesperado.");
-      console.error(e);
+
+      if (res.data?.requiere_registro) {
+        ensureWebAuthnSupport();
+        const finalData = await runWebAuthnRegistration(res.data?.usuario);
+        completeLogin(finalData);
+        return;
+      }
+
+      if (res.data?.requiere_webauthn) {
+        ensureWebAuthnSupport();
+        const finalData = await runWebAuthnAuthentication();
+        completeLogin(finalData);
+        return;
+      }
+
+      if (res.data?.access && res.data?.usuario) {
+        completeLogin(res.data);
+        return;
+      }
+
+      throw new Error("El backend no devolvio un siguiente paso valido para el login.");
+    } catch (err) {
+      const message =
+        err?.name === "NotAllowedError"
+          ? "La operacion WebAuthn fue cancelada o expiro."
+          : err?.message || "Ocurrio un error inesperado.";
+
+      setError(message);
+      console.error(err);
     } finally {
       setLoading(false);
+      setStatus("");
     }
   };
 
@@ -73,7 +170,6 @@ export default function Login() {
         justifyContent: "center",
         alignItems: "center",
         px: 2,
-        // Fondo más pro
         background:
           "radial-gradient(900px 480px at 10% 10%, rgba(198,40,40,.18), transparent 60%)," +
           "radial-gradient(900px 480px at 90% 0%, rgba(17,17,17,.20), transparent 55%)," +
@@ -94,7 +190,6 @@ export default function Login() {
           overflow: "hidden",
         }}
       >
-        {/* Banda superior */}
         <Box
           sx={{
             position: "absolute",
@@ -106,7 +201,6 @@ export default function Login() {
           }}
         />
 
-        {/* Logo */}
         <Box sx={{ display: "flex", justifyContent: "center", mt: 1, mb: 2 }}>
           <Box
             sx={{
@@ -128,25 +222,35 @@ export default function Login() {
                 objectFit: "contain",
               }}
             />
-
           </Box>
         </Box>
 
         <Divider sx={{ my: 2 }} />
 
-        {/* Título */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1,
+            mb: 1,
+          }}
+        >
           <LockRoundedIcon sx={{ color: "#C62828" }} />
           <Typography variant="h5" sx={{ fontWeight: 900, textAlign: "center" }}>
-            Iniciar sesión
+            Iniciar sesion
           </Typography>
         </Box>
-
-
 
         {error && (
           <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
             {error}
+          </Alert>
+        )}
+
+        {status && (
+          <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+            {status}
           </Alert>
         )}
 
@@ -160,7 +264,7 @@ export default function Login() {
           autoFocus
           inputMode="numeric"
           name="fake-user"
-          autoComplete="new-password"
+          autoComplete="username"
           sx={{
             "& .MuiOutlinedInput-root": { borderRadius: 3 },
           }}
@@ -169,12 +273,12 @@ export default function Login() {
         <TextField
           fullWidth
           type={showPassword ? "text" : "password"}
-          label="Contraseña"
+          label="Contrasena"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           margin="normal"
           disabled={loading}
-          autoComplete="new-password"
+          autoComplete="current-password"
           sx={{
             "& .MuiOutlinedInput-root": { borderRadius: 3 },
           }}
@@ -185,7 +289,7 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   edge="end"
                   disabled={loading}
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
                 >
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
@@ -213,7 +317,6 @@ export default function Login() {
           {loading ? <CircularProgress size={24} color="inherit" /> : "INGRESAR"}
         </Button>
 
-        {/* Footer mini */}
         <Typography
           sx={{
             mt: 2,
